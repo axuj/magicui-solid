@@ -1,8 +1,8 @@
 import type { JSX } from '@solidjs/web'
 import type { Accessor } from 'solid-js'
 
-import * as AccordionPrimitive from '@kobalte/core/accordion'
 import { File as FileIcon, Folder as FolderIcon, FolderOpen as FolderOpenIcon } from '@lucide/solid'
+import * as AccordionPrimitive from '@ui-sdk/solid/accordion'
 import { createContext, createEffect, createSignal, For, omit, useContext } from 'solid-js'
 
 import { Button } from '@/components/ui/button'
@@ -236,15 +236,16 @@ export function Tree(props: TreeViewProps) {
     >
       <div class={cn('size-full', props.class)}>
         <div class="relative h-full overflow-auto px-2" dir={direction()}>
-          <AccordionPrimitive.Root
+          <AccordionPrimitive.Accordion
             {...rest}
             multiple
-            value={expandedItems()}
+            value={expandedItems() ?? []}
+            onValueChange={value => setExpandedItems(value)}
             class="flex flex-col gap-1"
             dir={direction()}
           >
             {treeChildren()}
-          </AccordionPrimitive.Root>
+          </AccordionPrimitive.Accordion>
         </div>
       </div>
     </TreeContext>
@@ -288,8 +289,8 @@ export function Folder(props: FolderProps) {
   const rest = omit(props, 'class', 'element', 'value', 'isSelectable', 'isSelect', 'children') as Record<string, unknown>
   const {
     direction,
-    handleExpand,
     expandedItems,
+    setExpandedItems,
     indicator,
     selectedId,
     selectItem,
@@ -299,52 +300,52 @@ export function Folder(props: FolderProps) {
   const isSelected = () => props.isSelect ?? selectedId() === props.value
 
   return (
-    <AccordionPrimitive.Item
+    <AccordionPrimitive.AccordionItem
       {...rest}
       value={props.value}
       class="relative h-full overflow-hidden"
     >
-      <AccordionPrimitive.Trigger
-        class={cn(
-          'flex items-center gap-1 rounded-md text-sm',
-          props.class,
-          {
-            'rounded-md bg-muted': isSelected() && props.isSelectable,
-            'cursor-pointer': props.isSelectable,
-            'cursor-not-allowed opacity-50': !props.isSelectable,
-          },
-        )}
-        disabled={!props.isSelectable}
-        onClick={() => {
-          selectItem(props.value)
-          handleExpand(props.value)
-        }}
-      >
-        {expandedItems()?.includes(props.value)
-          ? (openIcon?.() ?? <FolderOpenIcon class="size-4" />)
-          : (closeIcon?.() ?? <FolderIcon class="size-4" />)}
-        <span>{props.element}</span>
-      </AccordionPrimitive.Trigger>
-      <AccordionPrimitive.Content class="
+      <AccordionPrimitive.AccordionHeader class="flex">
+        <AccordionPrimitive.AccordionTrigger
+          class={cn(
+            'flex items-center gap-1 rounded-md text-sm',
+            props.class,
+            {
+              'rounded-md bg-muted': isSelected() && props.isSelectable,
+              'cursor-pointer': props.isSelectable,
+              'cursor-not-allowed opacity-50': !props.isSelectable,
+            },
+          )}
+          disabled={!props.isSelectable}
+          onClick={() => selectItem(props.value)}
+        >
+          {expandedItems()?.includes(props.value)
+            ? (openIcon?.() ?? <FolderOpenIcon class="size-4" />)
+            : (closeIcon?.() ?? <FolderIcon class="size-4" />)}
+          <span>{props.element}</span>
+        </AccordionPrimitive.AccordionTrigger>
+      </AccordionPrimitive.AccordionHeader>
+      <AccordionPrimitive.AccordionPanel class="
         relative h-full overflow-hidden text-sm
-        data-closed:animate-accordion-up
-        data-expanded:animate-accordion-down
+        data-ending-style:animate-accordion-up
+        data-open:animate-accordion-down
       "
       >
         {props.element && indicator() && <TreeIndicator aria-hidden="true" />}
-        <AccordionPrimitive.Root
+        <AccordionPrimitive.Accordion
           dir={direction()}
           multiple
           class="
             ml-5 flex flex-col gap-1 py-1
             rtl:mr-5
           "
-          value={expandedItems()}
+          value={expandedItems() ?? []}
+          onValueChange={value => setExpandedItems(value)}
         >
           {props.children}
-        </AccordionPrimitive.Root>
-      </AccordionPrimitive.Content>
-    </AccordionPrimitive.Item>
+        </AccordionPrimitive.Accordion>
+      </AccordionPrimitive.AccordionPanel>
+    </AccordionPrimitive.AccordionItem>
   )
 }
 

@@ -4,6 +4,7 @@
 @import 'tailwindcss/preflight.css' layer(base);
 @import 'tailwindcss/theme.css' layer(theme);
 @import 'tailwindcss/utilities.css' layer(utilities);
+@import 'tw-animate-css';
 
 @layer base {
   * {
@@ -17,6 +18,10 @@
   --sl-sidebar-width: 21rem;
 
   --muted: oklch(0.97 0 0);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
 
   --color-1: oklch(66.2% 0.225 25.9);
   --color-2: oklch(60.4% 0.26 302);
@@ -125,13 +130,13 @@ html:root:not([data-has-sidebar]) .sl-container {
       height: 0;
     }
     to {
-      height: var(--kb-accordion-content-height);
+      height: var(--accordion-panel-height, var(--kb-accordion-content-height));
     }
   }
 
   @keyframes accordion-up {
     from {
-      height: var(--kb-accordion-content-height);
+      height: var(--accordion-panel-height, var(--kb-accordion-content-height));
     }
     to {
       height: 0;

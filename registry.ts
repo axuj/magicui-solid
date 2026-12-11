@@ -11,6 +11,10 @@ import { registrySchema } from 'shadcn/schema'
 const dep = (name: string) => `@magicui-solid/${name}`
 const target = (name: string) => `@components/magicui/${name}.tsx`
 
+// 基础组件不再由本 registry 分发，直接引用 solid-ui 的 registry：
+// 同一份文件上游在维护（Solid 2 + @ui-sdk/solid），避免继续 fork。
+const SOLID_UI_BUTTON = 'https://www.solid-ui.com/r/styles/nova/button.json'
+
 // ui 组件 item 构造器：type/files/target 及 theme 依赖由 name 推导，无需重复书写。
 // UiItemOpts 直接从官方 z.infer 的 RegistryItem 派生（交集吸收 union 成员，避开 Extract 对大 union 的不可靠匹配）
 type UiItem = RegistryItem & { type: 'registry:ui' }
@@ -68,7 +72,13 @@ const theme = {
   description: 'MagicUI Solid base theme. Injects all CSS variables (light/dark) and Tailwind v4 theme mappings into your app.css automatically.',
   registryDependencies: [dep('utils')],
   cssVars: {
-    light: { ...pick('light'), radius: '0.625rem' },
+    light: {
+      ...pick('light'),
+      'radius': '0.625rem',
+      'radius-sm': 'calc(var(--radius) - 4px)',
+      'radius-md': 'calc(var(--radius) - 2px)',
+      'radius-lg': 'var(--radius)',
+    },
     dark: pick('dark'),
   },
 }
@@ -333,10 +343,10 @@ const accordionAnimation = {
   keyframes: {
     'accordion-down': {
       from: { height: '0' },
-      to: { height: 'var(--kb-accordion-content-height)' },
+      to: { height: 'var(--accordion-panel-height, var(--kb-accordion-content-height))' },
     },
     'accordion-up': {
-      from: { height: 'var(--kb-accordion-content-height)' },
+      from: { height: 'var(--accordion-panel-height, var(--kb-accordion-content-height))' },
       to: { height: '0' },
     },
   },
@@ -371,15 +381,6 @@ const data = {
       dependencies: ['motion'],
       files: [{ path: 'src/lib/create-in-view.ts', type: 'registry:lib' }],
     },
-    {
-      name: 'button',
-      type: 'registry:ui',
-      title: 'Button',
-      description: 'Kobalte-based button adapted for Solid 2. Installed automatically by components that need it.',
-      dependencies: ['@kobalte/core@2.0.0-alpha.4', 'class-variance-authority'],
-      registryDependencies: [dep('utils'), dep('theme')],
-      files: [{ path: 'src/components/ui/button.tsx', type: 'registry:ui', target: '@components/ui/button.tsx' }],
-    },
     theme,
     uiItem({
       name: 'terminal',
@@ -411,7 +412,7 @@ const data = {
       title: 'Bento Grid',
       description: 'A bento grid layout component that showcases content in a grid of cards with hover effects.',
       dependencies: ['@lucide/solid'],
-      registryDependencies: [dep('button')],
+      registryDependencies: [SOLID_UI_BUTTON],
     }),
     uiItem({
       name: 'animated-list',
@@ -459,7 +460,7 @@ const data = {
       title: 'Icon Cloud',
       description: 'An interactive 3D tag cloud component.',
       dependencies: ['@lucide/solid'],
-      registryDependencies: [dep('button')],
+      registryDependencies: [SOLID_UI_BUTTON],
     }),
     uiItem({
       name: 'pointer',
@@ -519,7 +520,7 @@ const data = {
       title: 'Confetti',
       description: 'Confetti animations are best used to delight your users when something special happens',
       dependencies: ['canvas-confetti', '@types/canvas-confetti'],
-      registryDependencies: [dep('button')],
+      registryDependencies: [SOLID_UI_BUTTON],
     }),
     uiItem({
       name: 'particles',
@@ -671,7 +672,7 @@ const data = {
       name: 'rainbow-button',
       title: 'Rainbow Button',
       description: 'An animated button with a rainbow effect.',
-      dependencies: ['class-variance-authority', '@kobalte/core@2.0.0-alpha.4'],
+      dependencies: ['class-variance-authority'],
       cssVars: {
         light: {
           'color-1': 'oklch(66.2% 0.225 25.9)',
@@ -771,8 +772,8 @@ const data = {
       name: 'file-tree',
       title: 'File Tree',
       description: 'A component used to showcase the folder and file structure of a directory.',
-      dependencies: ['@kobalte/core@2.0.0-alpha.4', '@lucide/solid'],
-      registryDependencies: [dep('button')],
+      dependencies: ['@ui-sdk/core@0.1.0-beta.24', '@ui-sdk/solid@0.1.0-beta.24', '@lucide/solid'],
+      registryDependencies: [SOLID_UI_BUTTON],
       tailwind: { config: { theme: { extend: accordionAnimation } } },
     }),
     uiItem({

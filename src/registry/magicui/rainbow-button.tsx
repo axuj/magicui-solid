@@ -1,8 +1,5 @@
-import type { PolymorphicProps } from '@kobalte/core/polymorphic'
-
-import type { ValidComponent } from '@solidjs/web'
+import type { JSX } from '@solidjs/web'
 import type { VariantProps } from 'class-variance-authority'
-import * as ButtonPrimitive from '@kobalte/core/button'
 
 import { cva } from 'class-variance-authority'
 import { omit } from 'solid-js'
@@ -63,22 +60,30 @@ const rainbowButtonVariants = cva(
   },
 )
 
-type RainbowButtonProps<T extends ValidComponent = 'button'> = ButtonPrimitive.ButtonRootProps<T>
-  & VariantProps<typeof rainbowButtonVariants> & { class?: string | undefined }
+type RainbowButtonProps = VariantProps<typeof rainbowButtonVariants> & {
+  class?: string | undefined
+  as?: 'a' | 'button'
+  children?: JSX.Element
+  href?: string
+  target?: string
+  rel?: string
+  type?: 'button' | 'submit' | 'reset'
+  disabled?: boolean
+  onClick?: JSX.EventHandlerUnion<HTMLElement, MouseEvent>
+}
 
-function RainbowButton<T extends ValidComponent = 'button'>(
-  props: PolymorphicProps<T, RainbowButtonProps<T>>,
-) {
-  const others = omit(props, 'variant', 'size', 'class') as Record<string, unknown>
+function RainbowButton(props: RainbowButtonProps) {
+  const others = omit(props, 'as', 'variant', 'size', 'class')
+  const classes = () =>
+    cn(rainbowButtonVariants({ variant: props.variant, size: props.size }), props.class)
+  const rest = others as Record<string, unknown>
+
   return (
-    <ButtonPrimitive.Root
-      data-slot="button"
-      class={cn(
-        rainbowButtonVariants({ variant: props.variant, size: props.size }),
-        props.class,
-      )}
-      {...others}
-    />
+    <>
+      {props.as === 'a'
+        ? <a data-slot="button" class={classes()} {...rest} />
+        : <button data-slot="button" class={classes()} {...rest} />}
+    </>
   )
 }
 

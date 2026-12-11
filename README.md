@@ -16,16 +16,16 @@
 
 ## Features
 
-- **SolidJS-native** — built with [SolidJS](https://solidjs.com) and [Kobalte](https://kobalte.dev) instead of React
+- **SolidJS-native** — built with [SolidJS](https://solidjs.com) and [UI SDK](https://ui-sdk.dev) (the primitives behind [solid-ui](https://www.solid-ui.com)) instead of React
 - **76+ components** — ported from [magicui.design](https://magicui.design), including animations, text effects, buttons, and backgrounds
 - **Copy-paste friendly** — install any component in seconds with the shadcn CLI
 - **Tailwind CSS v4** — components ship with their own animations and keyframes
 
 ## Solid 2
 
-This branch is the Solid 2 build, targeting `solid-js` 2.0.0-rc.21 with the official v2 reactivity model and lint preset. Its registry is self-hosted: no component depends on an external registry URL. See the [migration notes](https://github.com/axuj/magicui-solid/blob/v2/docs/solid-2-migration.md) for the full set of changes.
+This branch is the Solid 2 build, targeting `solid-js` 2.0.0-rc.21 with the official v2 reactivity model and lint preset. Base primitives come from [solid-ui's registry](https://www.solid-ui.com/r/styles/nova/button.json); the animated components stay self-hosted. See the [migration notes](https://github.com/axuj/magicui-solid/blob/v2/docs/solid-2-migration.md) for the full set of changes.
 
-It is a release candidate. npm users need `legacy-peer-deps=true` in `.npmrc`: Kobalte 2 alpha still declares peers at `2.0.0-rc.16`.
+The docs site in this repo is still on a release candidate. `@ui-sdk/solid` declares `solid-js@^2.0.0`; if your project is on an rc like `2.0.0-rc.21`, npm users need `legacy-peer-deps=true` in `.npmrc`.
 
 ## Installation
 
@@ -60,7 +60,7 @@ nub run lint:fix && nub run ts-check
 ## Tech Stack
 
 - [Astro](https://astro.build) + [Starlight](https://starlight.astro.build) — docs site
-- [SolidJS](https://solidjs.com) + [Kobalte](https://kobalte.dev) — components
+- [SolidJS](https://solidjs.com) + [UI SDK](https://ui-sdk.dev) — components
 - [Tailwind CSS v4](https://tailwindcss.com) — styling
 - [shadcn registry](https://ui.shadcn.com/docs/registry) — distribution
 

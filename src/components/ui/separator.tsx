@@ -1,30 +1,43 @@
-import type { JSX } from '@solidjs/web'
-
-import { omit } from 'solid-js'
+import type { ComponentProps } from '@solidjs/web'
+import { Separator as SdkSeparator } from '@ui-sdk/solid/separator'
+import { merge, omit } from 'solid-js'
 
 import { cn } from '@/lib/utils'
 
-interface SeparatorProps extends JSX.HTMLAttributes<HTMLDivElement> {
-  orientation?: 'horizontal' | 'vertical'
-  decorative?: boolean
+type SeparatorProps = Omit<ComponentProps<typeof SdkSeparator>, 'class'> & {
+  'class'?: string
+  'data-slot'?: string
 }
-
 function Separator(props: SeparatorProps) {
-  const rest = omit(props, 'class', 'orientation', 'decorative')
+  const others = omit(props, 'render', 'data-slot')
+  const renderSeparator: SeparatorProps['render'] = (part, state) => {
+    const attributes = merge(part, () => ({
+      'data-slot': props['data-slot'] ?? 'separator',
+    }))
+    return props.render
+      ? (
+          props.render(attributes, state)
+        )
+      : (
+          <div {...attributes} />
+        )
+  }
   return (
-    <div
-      role={props.decorative === false ? 'separator' : undefined}
-      aria-orientation={props.decorative === false ? props.orientation ?? 'horizontal' : undefined}
+    <SdkSeparator
+      {...others}
+      orientation={props.orientation ?? 'horizontal'}
       class={cn(
-        'shrink-0 bg-border',
-        (props.orientation ?? 'horizontal') === 'horizontal'
-          ? 'h-px w-full'
-          : `h-full w-px`,
+        `
+          shrink-0 bg-border
+          data-[orientation=horizontal]:h-px
+          data-[orientation=horizontal]:w-full
+          data-[orientation=vertical]:w-px
+          data-[orientation=vertical]:self-stretch
+        `,
         props.class,
       )}
-      {...rest}
+      render={renderSeparator}
     />
   )
 }
-
-export { Separator }
+export { Separator, type SeparatorProps }

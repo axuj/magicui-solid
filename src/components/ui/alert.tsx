@@ -1,70 +1,97 @@
-import type { PolymorphicProps } from '@kobalte/core/polymorphic'
-
-import type { ComponentProps, ValidComponent } from '@solidjs/web'
+import type { ComponentProps } from '@solidjs/web'
 import type { VariantProps } from 'class-variance-authority'
-import type { Component } from 'solid-js'
-
-import * as AlertPrimitive from '@kobalte/core/alert'
-
 import { cva } from 'class-variance-authority'
 import { omit } from 'solid-js'
 
 import { cn } from '@/lib/utils'
 
-const alertVariants = cva(
-  `
-    relative w-full rounded-lg border p-4
-    [&>svg]:absolute [&>svg]:top-4 [&>svg]:left-4 [&>svg]:text-foreground
-    [&>svg+div]:-translate-y-0.75
-    [&>svg~*]:pl-7
-  `,
-  {
-    variants: {
-      variant: {
-        default: 'bg-background text-foreground',
-        destructive:
-          `
-            border-destructive/50 text-destructive
-            dark:border-destructive
-            [&>svg]:text-destructive
-          `,
-      },
-    },
-    defaultVariants: {
-      variant: 'default',
+const alertVariants = cva(`
+  group/alert grid gap-0.5 rounded-lg border px-2.5 py-2 text-left text-sm
+  has-data-[slot=alert-action]:relative has-data-[slot=alert-action]:pr-18
+  has-[>svg]:grid-cols-[auto_1fr] has-[>svg]:gap-x-2
+  *:[svg]:row-span-2 *:[svg]:translate-y-0.5 *:[svg]:text-current
+  *:[svg:not([class*='size-'])]:size-4
+`, {
+  variants: {
+    variant: {
+      default: 'bg-card text-card-foreground',
+      destructive: `
+        bg-card text-destructive
+        *:data-[slot=alert-description]:text-destructive/90
+        *:[svg]:text-current
+      `,
     },
   },
-)
+  defaultVariants: {
+    variant: 'default',
+  },
+})
 
-type AlertRootProps<T extends ValidComponent = 'div'> = AlertPrimitive.AlertRootProps<T>
-  & VariantProps<typeof alertVariants> & { class?: string | undefined }
+type AlertProps = ComponentProps<'div'> & VariantProps<typeof alertVariants>
 
-function Alert<T extends ValidComponent = 'div'>(props: PolymorphicProps<T, AlertRootProps<T>>) {
-  const others = omit(props, 'class', 'variant') as AlertRootProps<T>
-  return (
-    <AlertPrimitive.Root
-      class={cn(alertVariants({ variant: props.variant }), props.class)}
-      {...others}
-    />
-  )
-}
-
-const AlertTitle: Component<ComponentProps<'h5'>> = (props) => {
-  const others = omit(props, 'class')
-  return <h5 class={cn('mb-1 leading-none font-medium tracking-tight', props.class)} {...others} />
-}
-
-const AlertDescription: Component<ComponentProps<'div'>> = (props) => {
-  const others = omit(props, 'class')
+function Alert(props: AlertProps) {
+  const others = omit(props, 'class', 'variant')
   return (
     <div
-      class={cn(`
-        text-sm
-        [&_p]:leading-relaxed
-      `, props.class)}
+      class={cn(alertVariants({ variant: props.variant }), props.class)}
+      data-slot="alert"
+      role="alert"
       {...others}
     />
   )
 }
 
-export { Alert, AlertDescription, AlertTitle }
+type AlertTitleProps = ComponentProps<'h5'>
+
+function AlertTitle(props: AlertTitleProps) {
+  return (
+    <h5
+      data-slot="alert-title"
+      {...props}
+      class={cn(`
+        font-medium
+        group-has-[>svg]/alert:col-start-2
+      `, props.class)}
+    />
+  )
+}
+
+type AlertDescriptionProps = ComponentProps<'div'>
+
+function AlertDescription(props: AlertDescriptionProps) {
+  return (
+    <div
+      data-slot="alert-description"
+      {...props}
+      class={cn(`
+        text-sm text-balance text-muted-foreground
+        md:text-pretty
+        [&_p:not(:last-child)]:mb-4
+      `, props.class)}
+    />
+  )
+}
+
+type AlertActionProps = ComponentProps<'div'>
+
+function AlertAction(props: AlertActionProps) {
+  return (
+    <div
+      data-slot="alert-action"
+      {...props}
+      class={cn('absolute top-2 right-2', props.class)}
+    />
+  )
+}
+
+export {
+  Alert,
+  AlertAction,
+  type AlertActionProps,
+  AlertDescription,
+  type AlertDescriptionProps,
+  type AlertProps,
+  AlertTitle,
+  type AlertTitleProps,
+  alertVariants,
+}
