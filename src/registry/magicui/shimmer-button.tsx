@@ -47,6 +47,7 @@ export function ShimmerButton(props: ShimmerButtonProps) {
     >
       <div class="
         @container-size absolute inset-0 -z-30 overflow-visible blur-[2px]
+        motion-reduce:hidden
       "
       >
         <div class="

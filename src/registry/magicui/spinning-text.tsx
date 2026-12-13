@@ -46,6 +46,11 @@ function resolveTarget(variant: Variant | undefined): TargetAndTransition | unde
   return variant
 }
 
+function prefersReducedMotion() {
+  return typeof window !== 'undefined'
+    && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+}
+
 export function SpinningText(props: SpinningTextProps) {
   const radius = () => props.radius ?? 5
   const reverse = () => props.reverse ?? false
@@ -91,7 +96,7 @@ export function SpinningText(props: SpinningTextProps) {
   const letterRefs: (HTMLSpanElement | undefined)[] = []
 
   onSettled(() => {
-    if (!containerRef)
+    if (!containerRef || prefersReducedMotion())
       return
 
     const containerVisible = containerVariants().visible

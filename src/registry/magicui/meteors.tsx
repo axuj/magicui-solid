@@ -59,6 +59,7 @@ export function Meteors(props: MeteorsProps) {
                 pointer-events-none absolute size-0.5 rotate-(--angle)
                 animate-meteor rounded-full bg-zinc-500
                 shadow-[0_0_0_1px_#ffffff10]
+                motion-reduce:hidden
               `,
               props.class,
             )}

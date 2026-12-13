@@ -54,7 +54,10 @@ export function Marquee(props: MarqueeProps) {
       <For each={Array.from({ length: repeat() })}>
         {() => (
           <div
-            class={cn('flex shrink-0 justify-around gap-(--gap)', {
+            class={cn(`
+              flex shrink-0 justify-around gap-(--gap)
+              motion-reduce:animate-none
+            `, {
               'animate-marquee flex-row': !vertical(),
               'animate-marquee-vertical flex-col': vertical(),
               'group-hover:[animation-play-state:paused]': props.pauseOnHover ?? false,

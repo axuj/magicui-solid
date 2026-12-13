@@ -32,6 +32,7 @@ export function Ripple(props: RippleProps) {
             class="
               absolute animate-ripple rounded-full border bg-foreground/25
               shadow-xl
+              motion-reduce:animate-none
             "
             style={{
               '--i': i(),

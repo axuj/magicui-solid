@@ -25,6 +25,11 @@ const defaultMotionProps: WordRotateMotionProps = {
   transition: { duration: 0.25, ease: 'easeOut' },
 }
 
+function prefersReducedMotion() {
+  return typeof window !== 'undefined'
+    && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+}
+
 export function WordRotate(props: WordRotateProps) {
   const motionProps = () => props.motionProps ?? defaultMotionProps
 
@@ -68,7 +73,7 @@ export function WordRotate(props: WordRotateProps) {
   // Initial enter animation
   onSettled(() => {
     const el = wordRef
-    if (!el || !motionProps())
+    if (!el || !motionProps() || prefersReducedMotion())
       return
     const { initial, animate: animateTarget, transition } = motionProps()
     playEnter(el, initial, animateTarget, transition)
@@ -89,6 +94,12 @@ export function WordRotate(props: WordRotateProps) {
       const el = wordRef
       if (!el || !motionProps)
         return
+      if (prefersReducedMotion()) {
+        el.style.opacity = '1'
+        el.style.transform = 'none'
+        setCurrentWord(targetWord)
+        return
+      }
       const mission = ++sequence
       const { initial, animate: animateTarget, exit, transition } = motionProps
       const exitAnimation = animate(el, exit ?? { opacity: 0 }, transition)

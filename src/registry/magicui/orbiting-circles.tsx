@@ -72,6 +72,8 @@ export function OrbitingCircles(props: OrbitingCirclesProps) {
               `
                 absolute flex size-(--icon-size) transform-gpu animate-orbit
                 items-center justify-center rounded-full
+                motion-reduce:transform-[rotate(calc(var(--angle)*1deg))_translateY(calc(var(--radius)*1px))_rotate(calc(var(--angle)*-1deg))]
+                motion-reduce:animate-none
               `,
               { '[animation-direction:reverse]': props.reverse },
               props.className,

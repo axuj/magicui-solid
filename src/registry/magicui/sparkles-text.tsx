@@ -14,12 +14,24 @@ interface SparkleData {
   lifespan: number
 }
 
+function prefersReducedMotion() {
+  return typeof window !== 'undefined'
+    && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+}
+
 function Sparkle(props: SparkleData) {
   let ref: SVGSVGElement | undefined
 
   onSettled(() => {
     if (!ref)
       return
+    if (prefersReducedMotion()) {
+      // Render a static star: no infinite twinkle loop.
+      ref.style.opacity = '1'
+      ref.style.transformOrigin = 'center'
+      ref.style.transform = `scale(${props.scale}) rotate(120deg)`
+      return
+    }
     const animation = animate(
       ref,
       {
@@ -136,6 +148,8 @@ export function SparklesText(props: SparklesTextProps) {
       }
 
       initializeStars()
+      if (prefersReducedMotion())
+        return
       const interval = setInterval(updateStars, 100)
 
       return () => clearInterval(interval)
