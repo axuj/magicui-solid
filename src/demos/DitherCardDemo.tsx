@@ -1,6 +1,6 @@
 import { For } from 'solid-js'
-
-import { DitherField } from '@/registry/magicui/dither-field'
+import { cn } from '@/lib/utils'
+import { Dither } from '@/registry/magicui/dither'
 
 const cards = [
   {
@@ -23,7 +23,7 @@ const cards = [
   },
 ] as const
 
-export function DitherFieldCardDemo() {
+export function DitherCardDemo() {
   return (
     <div class="
       grid w-full max-w-3xl gap-4
@@ -32,17 +32,23 @@ export function DitherFieldCardDemo() {
     >
       <For each={cards}>
         {card => (
-          <DitherField
-            pattern={card.pattern}
-            color="var(--muted-foreground)"
-            intensity={0.6}
-            class={`
-              flex h-44 flex-col justify-end rounded-xl border bg-card p-5
-              select-none
-              md:h-56 md:p-6
-              ${card.class}
-            `}
+          <div
+            class={cn(
+              `
+                relative flex h-44 flex-col justify-end overflow-hidden
+                rounded-xl border bg-card p-5 select-none
+                md:h-56 md:p-6
+              `,
+              card.class,
+            )}
           >
+            <Dither
+              pattern={card.pattern}
+              colors="var(--muted-foreground)"
+              intensity={0.6}
+              interactive
+            />
+            {/* Fades the dots out behind the text so it stays readable. */}
             <div class="
               absolute inset-x-0 bottom-0 h-2/3 bg-linear-to-t from-card
               to-transparent
@@ -52,7 +58,7 @@ export function DitherFieldCardDemo() {
               {card.title}
             </h3>
             <p class="relative text-sm text-muted-foreground">{card.body}</p>
-          </DitherField>
+          </div>
         )}
       </For>
     </div>

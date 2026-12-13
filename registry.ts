@@ -855,9 +855,9 @@ const data = {
       description: 'A canvas-based pseudo-3D particle field with perspective projection, continuous rotation and buoyant drift.',
     }),
     uiItem({
-      name: 'dither-field',
-      title: 'Dither Field',
-      description: 'An animated WebGL2 background of Bayer-dithered square dots. The dots follow a light pattern, an image or a video, take one color or a three-stop ramp, and brighten under the pointer.',
+      name: 'dither',
+      title: 'Dither',
+      description: 'An animated layer of Bayer-dithered square dots. Pick one of 17 patterns, dither an image or a video, or write your own GLSL field, in your theme colors.',
     }),
   ],
 }

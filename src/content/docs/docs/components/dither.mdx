@@ -1,0 +1,143 @@
+---
+title: Dither
+description: An animated layer of Bayer-dithered square dots. Pick one of 17 patterns, dither an image or a video, or write your own GLSL field, in your theme colors.
+---
+
+import PackageManagerTabs from '@/components/PackageManagerTabs.astro'
+import DemoRenderer from '@/demos/__generated__/DemoRenderer.astro'
+
+<div class="not-content">
+  <DemoRenderer demo="DitherDemo" />
+</div>
+
+## Examples
+
+### Card Backgrounds
+
+<div class="not-content">
+  <DemoRenderer demo="DitherCardDemo" />
+</div>
+
+### Mouse Interaction
+
+<div class="not-content">
+  <DemoRenderer demo="DitherPointerDemo" />
+</div>
+
+### Text Mask
+
+<div class="not-content">
+  <DemoRenderer demo="DitherTextDemo" />
+</div>
+
+### Image
+
+<div class="not-content">
+  <DemoRenderer demo="DitherImageDemo" />
+</div>
+
+### Custom Shader
+
+<div class="not-content">
+  <DemoRenderer demo="DitherShaderDemo" />
+</div>
+
+### Patterns
+
+<div class="not-content">
+  <DemoRenderer demo="DitherPatternsDemo" />
+</div>
+
+## Installation
+
+<PackageManagerTabs>
+  <Fragment slot="npm">
+    ```bash
+    npx shadcn@latest add @magicui-solid/dither
+    ```
+  </Fragment>
+  <Fragment slot="pnpm">
+    ```bash
+    pnpm dlx shadcn@latest add @magicui-solid/dither
+    ```
+  </Fragment>
+  <Fragment slot="yarn">
+    ```bash
+    yarn dlx shadcn@latest add @magicui-solid/dither
+    ```
+  </Fragment>
+  <Fragment slot="bun">
+    ```bash
+    bunx shadcn@latest add @magicui-solid/dither
+    ```
+  </Fragment>
+</PackageManagerTabs>
+
+## Usage
+
+```tsx showLineNumbers
+import { Dither } from '@/components/magicui/dither'
+```
+
+`Dither` is a layer. It takes no children, fills its nearest positioned parent and stays behind the content placed above it.
+
+```tsx showLineNumbers
+<div class="relative isolate h-[400px] w-full overflow-hidden rounded-xl border">
+  <Dither pattern="horizon" colors="var(--primary)" class="-z-10" />
+</div>
+```
+
+## Layer
+
+`pattern`, `src` and `shader` are mutually exclusive. `pattern` picks one of the 17 built-in fields, `src` dithers an image or a video, and `shader` evaluates a GLSL field of your own. Passing two of them is a type error in TypeScript.
+
+### Patterns
+
+`DITHER_PATTERNS` exports all 17 names: `horizon`, `glow`, `aurora`, `waves`, `clouds`, `sunset`, `planet`, `moonrise`, `orbit`, `meridian`, `eclipse`, `ridgeline`, `contour`, `dunes`, `corona`, `orb` and `veil`. `horizon`, `glow`, `aurora`, `waves` and `clouds` are light patterns that dither in `colors` over a clear background; the other twelve are palette patterns with their own ground and colours. `matrix` defaults to the size the pattern was drawn with.
+
+### Colors
+
+`colors` takes one CSS colour, or colour stops from the dimmest dots to the brightest. `var(--primary)`, `currentColor` and `transparent` all work. One colour fades from 35% to full opacity. Palette patterns use their own palette unless you pass `colors`, and a single colour there draws over a clear ground.
+
+### Source
+
+`src` dithers an image or video URL instead. Bright areas get more dots. URLs that end in `.mp4`, `.webm`, `.ogv`, `.mov` or `.m4v`, and `data:video/` URLs, play as muted, looping video. Remote files must allow CORS.
+
+### Shader
+
+```glsl
+float field(vec2 uv, float t) {
+  return 0.5 + 0.5 * sin((uv.x + uv.y) * 12.0 + t);
+}
+```
+
+`uv` runs from 0 to 1 from the bottom-left corner. `t` is the time in seconds times `speed`. Return a brightness from 0 to 1. The shader can read `uSize`, `uAspect`, `uDot`, `uPointer` and `uPointerOn`, and call `noise(vec2)` and `fbm(vec2)`.
+
+### Pointer
+
+`interactive` brightens the dots around the mouse, the pen or a held finger, on top of the field. A finger only counts while it is down, so the glow never sticks where it last tapped.
+
+## Props
+
+| Prop          | Type                  | Default          | Description                                                               |
+| ------------- | --------------------- | ---------------- | ------------------------------------------------------------------------- |
+| `pattern`     | `DitherPattern`       | `"horizon"`      | One of the 17 built-in patterns, listed in `DITHER_PATTERNS`.             |
+| `src`         | `string`              | `-`              | Image or video URL to dither. Remote files must allow CORS.               |
+| `shader`      | `string`              | `-`              | GLSL that defines `float field(vec2 uv, float t)`. See [Shader](#shader). |
+| `colors`      | `string` / `string[]` | `"currentColor"` | One CSS colour, or colour stops from dim to bright.                       |
+| `matrix`      | `2` / `4` / `8`       | `8`              | Size of the Bayer matrix. Smaller sizes give coarser bands.               |
+| `dotSize`     | `number`              | `1`              | Size of one dot in CSS pixels.                                            |
+| `intensity`   | `number`              | `0.75`           | Brightness of the field.                                                  |
+| `speed`       | `number`              | `1`              | Animation speed. `0` holds a still frame.                                 |
+| `fps`         | `number`              | `30`             | Maximum frames per second.                                                |
+| `interactive` | `boolean`             | `false`          | Brightens the dots under the pointer.                                     |
+| `class`       | `string`              | `-`              | Classes applied to the layer.                                             |
+
+Any other `div` attribute is forwarded to the layer, except `children` and `color`.
+
+<p class="not-content" style="margin: 1rem 0; font-size: 0.875rem;">
+  Original:{' '}
+  <a href="https://magicui.design/docs/components/dither" target="_blank">
+    magicui.design/docs/components/dither
+  </a>
+</p>

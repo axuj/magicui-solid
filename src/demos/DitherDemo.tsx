@@ -1,21 +1,28 @@
-import { DitherField } from '@/registry/magicui/dither-field'
+import { Dither } from '@/registry/magicui/dither'
 
-const ramp = ['var(--dither-low)', 'var(--dither-mid)', 'var(--dither-high)'] as const
-
-export function DitherFieldDemo() {
+export function DitherDemo() {
   return (
-    <DitherField
-      pattern="horizon"
-      color={ramp}
-      class="
-        flex h-105 w-full flex-col items-center justify-center gap-4 rounded-lg
-        border bg-background px-4 pb-28 text-center select-none
-        [--dither-high:#4c1d95] [--dither-low:#c4b5fd] [--dither-mid:#7c3aed]
-        md:h-125 md:gap-6 md:px-6 md:pb-24
-        dark:[--dither-high:#ede9fe] dark:[--dither-low:#2e1065]
-        dark:[--dither-mid:#8b5cf6]
-      "
+    <section class="
+      relative isolate flex h-105 w-full flex-col items-center justify-center
+      gap-4 overflow-hidden rounded-lg border bg-background px-4 pb-28
+      text-center select-none
+      md:h-125 md:gap-6 md:px-6 md:pb-24
+    "
     >
+      <Dither
+        pattern="horizon"
+        colors={[
+          'var(--dither-low)',
+          'var(--dither-mid)',
+          'var(--dither-high)',
+        ]}
+        class="
+          -z-10 [--dither-high:#4c1d95] [--dither-low:#c4b5fd]
+          [--dither-mid:#7c3aed]
+          dark:[--dither-high:#ede9fe] dark:[--dither-low:#2e1065]
+          dark:[--dither-mid:#8b5cf6]
+        "
+      />
       <h1 class="
         max-w-xl text-3xl font-semibold tracking-tighter text-balance
         sm:text-4xl
@@ -29,8 +36,7 @@ export function DitherFieldDemo() {
         md:text-base
       "
       >
-        An ordered-dither field that follows your theme, your brand colors and
-        your pointer.
+        An ordered dither that follows your theme and your brand colors.
       </p>
       <div class="
         flex flex-wrap justify-center gap-2
@@ -58,6 +64,6 @@ export function DitherFieldDemo() {
           Learn more
         </button>
       </div>
-    </DitherField>
+    </section>
   )
 }
