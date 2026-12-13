@@ -16,10 +16,6 @@ magicui-solid components are distributed via the shadcn registry and can be inst
 - Network access to `ui.shadcn.com` (base color) and `www.solid-ui.com` (the `button` and `utils` items the theme depends on).
 - The `~` path alias pointing at `src`, in both `tsconfig.json` and Vite. It is [solid-ui](https://www.solid-ui.com)'s default; the solid-ui **button** item that `bento-grid`, `icon-cloud`, `confetti` and `file-tree` depend on imports `~/lib/utils`, and the shadcn CLI does not rewrite that specifier.
 
-## Solid 1
-
-This page covers the Solid 2 build. The previous build, on Solid 1 with Kobalte, is archived at [axuj.github.io/magicui-solid/v1](https://axuj.github.io/magicui-solid/v1) and its own [installation guide](https://axuj.github.io/magicui-solid/v1/docs/installation). It installs from `https://axuj.github.io/magicui-solid/v1/r/{name}.json` and no longer receives updates.
-
 ## Path Aliases
 
 Solid 2 projects built with `solidui-cli` already use the `~` alias, so this section is usually a no-op. Check both files:
@@ -155,3 +151,7 @@ npm install clsx tailwind-merge
 Copy the theme variables into your `app.css`. They live in the [theme registry item](https://axuj.github.io/magicui-solid/r/theme.json), together with the radius values.
 
 The item carries the light and dark values; paste them as-is.
+
+## Solid 1
+
+This page covers the Solid 2 build. The previous build, on Solid 1 with Kobalte, is archived at [axuj.github.io/magicui-solid/v1](https://axuj.github.io/magicui-solid/v1) and its own [installation guide](https://axuj.github.io/magicui-solid/v1/docs/installation). It installs from `https://axuj.github.io/magicui-solid/v1/r/{name}.json` and no longer receives updates.
