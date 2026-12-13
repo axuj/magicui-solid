@@ -166,6 +166,7 @@ export function DiaTextReveal(props: DiaTextRevealProps) {
       ease: sweepEase,
       onUpdate: v => setSweepPos(v),
       onComplete() {
+        hasPlayed = true
         if (!repeat())
           return
         timerRef = setTimeout(() => {
@@ -198,7 +199,6 @@ export function DiaTextReveal(props: DiaTextRevealProps) {
       return
     if ((once ?? true) && hasPlayed)
       return
-    hasPlayed = true
     play(duration ?? 1.5, delay ?? 0)
     return () => {
       stopCurrent?.()

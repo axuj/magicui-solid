@@ -30,10 +30,11 @@ interface AnimatedSpanProps {
   delay?: number
   class?: string
   startOnView?: boolean
+  onAnimationComplete?: (definition: unknown) => void
 }
 
 export function AnimatedSpan(props: AnimatedSpanProps) {
-  const rest = omit(props, 'children', 'delay', 'class', 'startOnView')
+  const rest = omit(props, 'children', 'delay', 'class', 'startOnView', 'onAnimationComplete')
 
   const [elementRef, setElementRef] = createSignal<HTMLDivElement>()
   const isInView = useElementVisibility(elementRef)
@@ -41,6 +42,9 @@ export function AnimatedSpan(props: AnimatedSpanProps) {
   const sequence = useSequence()
   const itemIndex = sequence ? sequence.registerItem() : null
   const [hasStarted, setHasStarted] = createSignal(false)
+  // `transition-all` animates opacity and transform separately, so the browser
+  // fires one transitionend per property; report completion once like motion.
+  let notifiedComplete = false
 
   createEffect(
     () => ({
@@ -79,7 +83,11 @@ export function AnimatedSpan(props: AnimatedSpanProps) {
         props.class,
       )}
       style={{ 'transition-delay': '0ms' }}
-      onTransitionEnd={() => {
+      onTransitionEnd={(event) => {
+        if (!notifiedComplete) {
+          notifiedComplete = true
+          props.onAnimationComplete?.(event)
+        }
         if (sequence && itemIndex !== null) {
           sequence.completeItem(itemIndex)
         }
