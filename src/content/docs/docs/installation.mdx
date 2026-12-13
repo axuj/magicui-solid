@@ -77,7 +77,7 @@ Add the `@magicui-solid` registry to your project's `components.json`:
   },
   "iconLibrary": "lucide",
   "registries": {
-    "@magicui-solid": "https://axuj.github.io/magicui-solid/v2/r/{name}.json"
+    "@magicui-solid": "https://axuj.github.io/magicui-solid/r/{name}.json"
   }
 }
 ```
@@ -87,22 +87,22 @@ Or use the CLI to add the registry:
 <PackageManagerTabs>
   <Fragment slot="npm">
     ```bash
-    npx shadcn@latest registry add @magicui-solid=https://axuj.github.io/magicui-solid/v2/r/{name}.json
+    npx shadcn@latest registry add @magicui-solid=https://axuj.github.io/magicui-solid/r/{name}.json
     ```
   </Fragment>
   <Fragment slot="pnpm">
     ```bash
-    pnpm dlx shadcn@latest registry add @magicui-solid=https://axuj.github.io/magicui-solid/v2/r/{name}.json
+    pnpm dlx shadcn@latest registry add @magicui-solid=https://axuj.github.io/magicui-solid/r/{name}.json
     ```
   </Fragment>
   <Fragment slot="yarn">
     ```bash
-    yarn dlx shadcn@latest registry add @magicui-solid=https://axuj.github.io/magicui-solid/v2/r/{name}.json
+    yarn dlx shadcn@latest registry add @magicui-solid=https://axuj.github.io/magicui-solid/r/{name}.json
     ```
   </Fragment>
   <Fragment slot="bun">
     ```bash
-    bunx shadcn@latest registry add @magicui-solid=https://axuj.github.io/magicui-solid/v2/r/{name}.json
+    bunx shadcn@latest registry add @magicui-solid=https://axuj.github.io/magicui-solid/r/{name}.json
     ```
   </Fragment>
 </PackageManagerTabs>
@@ -148,6 +148,6 @@ You'll also need to install the dependencies the component lists in its registry
 npm install clsx tailwind-merge
 ```
 
-Copy the theme variables into your `app.css`. They live in the [theme registry item](https://axuj.github.io/magicui-solid/v2/r/theme.json), together with the radius values.
+Copy the theme variables into your `app.css`. They live in the [theme registry item](https://axuj.github.io/magicui-solid/r/theme.json), together with the radius values.
 
 The item carries the light and dark values; paste them as-is.

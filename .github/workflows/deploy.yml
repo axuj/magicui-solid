@@ -2,32 +2,20 @@ name: Deploy to GitHub Pages
 
 on:
   push:
-    branches: [master, v2, ci]
+    branches: [master, ci]
   workflow_dispatch:
 
 jobs:
   build:
     runs-on: ubuntu-24.04
     steps:
-      - name: Checkout master
-        uses: actions/checkout@v7
-        with:
-          ref: master
-          path: main
-
-      - name: Checkout v2
-        uses: actions/checkout@v7
-        with:
-          ref: v2
-          path: v2
+      - uses: actions/checkout@v7
 
       - uses: nubjs/setup-nub@v0
         with:
-          working-directory: main
           cache: false
 
-      - name: Build master
-        working-directory: main
+      - name: Build
         run: |
           nub ci
           nub run build
@@ -35,25 +23,10 @@ jobs:
           SITE_URL: https://axuj.github.io
           BASE_PATH: /magicui-solid
 
-      - name: Build v2
-        working-directory: v2
-        run: |
-          nub ci
-          nub run build
-        env:
-          SITE_URL: https://axuj.github.io
-          BASE_PATH: /magicui-solid/v2
-
-      - name: Merge both builds into one artifact
-        run: |
-          mkdir -p main/dist/v2
-          cp -R v2/dist/. main/dist/v2/
-
-      - name: Upload combined build
-        uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@v7
         with:
           name: pages-site
-          path: main/dist
+          path: dist
           include-hidden-files: true
 
   deploy:
@@ -80,8 +53,7 @@ jobs:
 
       - uses: actions/configure-pages@v6
 
-      - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v5
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
 

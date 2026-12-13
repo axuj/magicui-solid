@@ -23,13 +23,13 @@
 
 ## Solid 2
 
-This branch is the Solid 2 build, targeting `solid-js` 2.0.5 with the official v2 reactivity model and lint preset. The `button` item some components depend on, and the `cn` helper every install writes, come straight from [solid-ui's nova registry](https://www.solid-ui.com/r/styles/nova/button.json) built on [UI SDK](https://ui-sdk.dev), so your project needs the `~` path alias that solid-ui uses by default; the components themselves stay self-hosted. See the [migration notes](https://github.com/axuj/magicui-solid/blob/v2/docs/solid-2-migration.md) for the full set of changes.
+This branch is the Solid 2 build, targeting `solid-js` 2.0.5 with the official v2 reactivity model and lint preset. The `button` item some components depend on, and the `cn` helper every install writes, come straight from [solid-ui's nova registry](https://www.solid-ui.com/r/styles/nova/button.json) built on [UI SDK](https://ui-sdk.dev), so your project needs the `~` path alias that solid-ui uses by default; the components themselves stay self-hosted. See the [migration notes](https://github.com/axuj/magicui-solid/blob/master/docs/solid-2-migration.md) for the full set of changes.
 
 `@ui-sdk/solid` declares `solid-js@^2.0.0`, so the stable `2.0.x` releases install without `legacy-peer-deps`.
 
 ## Installation
 
-First add the `@magicui-solid` registry to your `components.json` (see the [Installation guide](https://axuj.github.io/magicui-solid/v2/docs/installation) for prerequisites, registry setup and theme injection). Then install any component:
+First add the `@magicui-solid` registry to your `components.json` (see the [Installation guide](https://axuj.github.io/magicui-solid/docs/installation) for prerequisites, registry setup and theme injection). Then install any component:
 
 ```sh
 npx shadcn@latest add @magicui-solid/marquee
@@ -39,7 +39,7 @@ Each component installs its dependencies and injects the theme into your `app.cs
 
 ## Documentation
 
-Visit [https://axuj.github.io/magicui-solid/v2](https://axuj.github.io/magicui-solid/v2) (Solid 2 preview) to browse the components and view usage examples for each one.
+Visit [https://axuj.github.io/magicui-solid](https://axuj.github.io/magicui-solid) to browse the components and view usage examples for each one.
 
 ## Local Development
 
