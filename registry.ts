@@ -371,6 +371,15 @@ const data = {
       dependencies: ['motion', 'solid-js'],
       files: [{ path: 'src/lib/create-in-view.ts', type: 'registry:lib' }],
     },
+    {
+      name: 'button',
+      type: 'registry:ui',
+      title: 'Button',
+      description: 'Displays a button or a component that looks like a button.',
+      dependencies: ['@kobalte/core', 'class-variance-authority'],
+      registryDependencies: [dep('utils')],
+      files: [{ path: 'src/components/ui/button.tsx', type: 'registry:ui', target: '@components/ui/button.tsx' }],
+    },
     theme,
     uiItem({
       name: 'terminal',
@@ -402,7 +411,7 @@ const data = {
       title: 'Bento Grid',
       description: 'A bento grid layout component that showcases content in a grid of cards with hover effects.',
       dependencies: ['lucide-solid'],
-      registryDependencies: ['https://www.solid-ui.com/r/button.json'],
+      registryDependencies: [dep('button')],
     }),
     uiItem({
       name: 'animated-list',
@@ -450,7 +459,7 @@ const data = {
       title: 'Icon Cloud',
       description: 'An interactive 3D tag cloud component.',
       dependencies: ['lucide-solid'],
-      registryDependencies: ['https://www.solid-ui.com/r/button.json'],
+      registryDependencies: [dep('button')],
     }),
     uiItem({
       name: 'pointer',
@@ -510,7 +519,7 @@ const data = {
       title: 'Confetti',
       description: 'Confetti animations are best used to delight your users when something special happens',
       dependencies: ['canvas-confetti', '@types/canvas-confetti'],
-      registryDependencies: ['https://www.solid-ui.com/r/button.json'],
+      registryDependencies: [dep('button')],
     }),
     uiItem({
       name: 'particles',
@@ -763,7 +772,7 @@ const data = {
       title: 'File Tree',
       description: 'A component used to showcase the folder and file structure of a directory.',
       dependencies: ['@kobalte/core', 'lucide-solid'],
-      registryDependencies: ['https://www.solid-ui.com/r/button.json'],
+      registryDependencies: [dep('button')],
       tailwind: { config: { theme: { extend: accordionAnimation } } },
     }),
     uiItem({
