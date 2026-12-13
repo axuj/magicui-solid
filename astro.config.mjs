@@ -116,6 +116,7 @@ export default defineConfig({
         {
           label: 'Buttons',
           items: [
+            { slug: 'docs/components/button' },
             { slug: 'docs/components/rainbow-button' },
             { slug: 'docs/components/shimmer-button' },
             { slug: 'docs/components/ripple-button' },

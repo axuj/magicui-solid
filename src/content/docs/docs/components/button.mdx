@@ -1,0 +1,41 @@
+---
+title: Button
+description: Displays a button or a component that looks like a button.
+---
+
+import PackageManagerTabs from '@/components/PackageManagerTabs.astro'
+
+The base button built on [Kobalte](https://kobalte.dev). `bento-grid`, `icon-cloud`, `confetti` and `file-tree` install it as a dependency, so you only add it on its own when you want the button without those components.
+
+## Installation
+
+<PackageManagerTabs>
+  <Fragment slot="npm">
+    ```bash
+    npx shadcn@latest add @magicui-solid/button
+    ```
+  </Fragment>
+  <Fragment slot="pnpm">
+    ```bash
+    pnpm dlx shadcn@latest add @magicui-solid/button
+    ```
+  </Fragment>
+  <Fragment slot="yarn">
+    ```bash
+    yarn dlx shadcn@latest add @magicui-solid/button
+    ```
+  </Fragment>
+  <Fragment slot="bun">
+    ```bash
+    bunx shadcn@latest add @magicui-solid/button
+    ```
+  </Fragment>
+</PackageManagerTabs>
+
+## Usage
+
+```tsx
+import { Button } from '@/components/ui/button'
+
+<Button variant="outline">Click me</Button>
+```
