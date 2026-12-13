@@ -44,6 +44,10 @@ Each component installs its dependencies and injects the theme into your `app.cs
 - **Current (Solid 2)** — [https://axuj.github.io/magicui-solid](https://axuj.github.io/magicui-solid)
 - **Archived (Solid 1)** — [https://axuj.github.io/magicui-solid/v1/](https://axuj.github.io/magicui-solid/v1/), frozen; no further updates.
 
+## Deployment
+
+This branch has no deploy workflow. The one on `master` checks out `v1`, builds it with `BASE_PATH=/magicui-solid/v1` and copies it into `dist/v1/` of the Pages artifact, so `v1` is published on every `master` push and on a manual `Deploy to GitHub Pages` run.
+
 ## Local Development
 
 ```sh
