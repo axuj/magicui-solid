@@ -1,5 +1,5 @@
 import type { JSX } from '@solidjs/web'
-import { isServer } from '@solidjs/web'
+import { Dynamic, isServer } from '@solidjs/web'
 
 import { createEffect, createMemo, createSignal, For, omit, Show } from 'solid-js'
 
@@ -506,6 +506,27 @@ function Twitter(props: TwitterIconProps) {
   )
 }
 
+function X(props: TwitterIconProps) {
+  const rest = omit(props, 'class')
+  return (
+    <svg
+      fill="currentColor"
+      viewBox="-2 -2 28 28"
+      height="1em"
+      width="1em"
+      xmlns="http://www.w3.org/2000/svg"
+      class={props.class}
+      {...rest}
+    >
+      <path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z" />
+    </svg>
+  )
+}
+
+const logos = { twitter: Twitter, x: X }
+
+export type TweetLogo = keyof typeof logos
+
 function Verified(props: TwitterIconProps) {
   const rest = omit(props, 'class')
   return (
@@ -572,7 +593,7 @@ export function TweetNotFound(props: { class?: string, [key: string]: unknown })
   )
 }
 
-export function TweetHeader(props: { tweet: EnrichedTweet }) {
+export function TweetHeader(props: { tweet: EnrichedTweet, logo?: TweetLogo }) {
   return (
     <div class="flex flex-row items-start justify-between tracking-normal">
       <div class="flex items-center space-x-3">
@@ -625,10 +646,12 @@ export function TweetHeader(props: { tweet: EnrichedTweet }) {
       </div>
       <a href={props.tweet.url} target="_blank" rel="noreferrer">
         <span class="sr-only">Link to tweet</span>
-        <Twitter class="
-          size-5 items-start text-muted-foreground transition-all ease-in-out
-          hover:scale-105 hover:text-foreground
-        "
+        <Dynamic
+          component={logos[props.logo ?? 'x']}
+          class="
+            size-5 items-start text-muted-foreground transition-all ease-in-out
+            hover:scale-105 hover:text-foreground
+          "
         />
       </a>
     </div>
@@ -749,10 +772,11 @@ export function TweetMedia(props: { tweet: EnrichedTweet }) {
 
 export interface MagicTweetProps extends JSX.HTMLAttributes<HTMLDivElement> {
   tweet: Tweet
+  logo?: TweetLogo
 }
 
 export function MagicTweet(props: MagicTweetProps) {
-  const rest = omit(props, 'tweet', 'class')
+  const rest = omit(props, 'tweet', 'logo', 'class')
   const safeTweet = createMemo((): Tweet => ({
     ...withSafeEntities(props.tweet),
     quoted_tweet: props.tweet.quoted_tweet
@@ -771,7 +795,7 @@ export function MagicTweet(props: MagicTweetProps) {
       )}
       {...rest}
     >
-      <TweetHeader tweet={enrichedTweet()} />
+      <TweetHeader tweet={enrichedTweet()} logo={props.logo} />
       <TweetBody tweet={enrichedTweet()} />
       <TweetMedia tweet={enrichedTweet()} />
     </div>
@@ -798,8 +822,8 @@ export type TweetProps = {
   }
 )
 
-export function ClientTweetCard(props: TweetProps & { class?: string }) {
-  const rest = omit(props, 'id', 'apiUrl', 'fallback', 'components', 'fetchOptions', 'onError')
+export function ClientTweetCard(props: TweetProps & { class?: string, logo?: TweetLogo }) {
+  const rest = omit(props, 'id', 'apiUrl', 'fallback', 'components', 'fetchOptions', 'onError', 'logo')
 
   const [tweet, setTweet] = createSignal<Tweet | null | undefined>(undefined)
   const [tweetError, setTweetError] = createSignal<unknown>(undefined)
@@ -850,7 +874,7 @@ export function ClientTweetCard(props: TweetProps & { class?: string }) {
   return (
     <Show when={!isServer && !tweetLoading()} fallback={(props.fallback ?? <TweetSkeleton />)}>
       <Show when={!tweetError() && tweet()} fallback={<NotFound />}>
-        <MagicTweet tweet={tweet()!} {...rest} />
+        <MagicTweet tweet={tweet()!} logo={props.logo} {...rest} />
       </Show>
     </Show>
   )

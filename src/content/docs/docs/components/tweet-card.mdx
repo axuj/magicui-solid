@@ -47,6 +47,12 @@ import { ClientTweetCard } from '@/components/magicui/client-tweet-card'
 <ClientTweetCard id="1441032681968212480" />
 ```
 
+The X logo is the default. Pass `logo="twitter"` to show the old bird logo:
+
+```tsx
+<ClientTweetCard id="1441032681968212480" logo="twitter" />
+```
+
 ## Examples
 
 ### Tweet Card With Image Carousel
@@ -63,13 +69,14 @@ import { ClientTweetCard } from '@/components/magicui/client-tweet-card'
 
 ## Props
 
-| Prop           | Type          | Default           | Description                                     |
-| -------------- | ------------- | ----------------- | ----------------------------------------------- |
-| `id`           | `string`      | `-`               | The id of the tweet to display.                 |
-| `fallback`     | `JSX.Element` | `TweetSkeleton()` | Loading skeleton shown while fetching.          |
-| `apiUrl`       | `string`      | `-`               | Custom API URL to fetch the tweet from.         |
-| `fetchOptions` | `RequestInit` | `-`               | Options passed to the underlying `fetch`.       |
-| `onError`      | `Function`    | `-`               | Callback invoked when fetching the tweet fails. |
+| Prop           | Type                | Default           | Description                                     |
+| -------------- | ------------------- | ----------------- | ----------------------------------------------- |
+| `id`           | `string`            | `-`               | The id of the tweet to display.                 |
+| `logo`         | `"twitter"` / `"x"` | `"x"`             | The logo shown in the top right corner.         |
+| `fallback`     | `JSX.Element`       | `TweetSkeleton()` | Loading skeleton shown while fetching.          |
+| `apiUrl`       | `string`            | `-`               | Custom API URL to fetch the tweet from.         |
+| `fetchOptions` | `RequestInit`       | `-`               | Options passed to the underlying `fetch`.       |
+| `onError`      | `Function`          | `-`               | Callback invoked when fetching the tweet fails. |
 
 <p class="not-content" style="margin: 1rem 0; font-size: 0.875rem;">
   Original:{' '}
