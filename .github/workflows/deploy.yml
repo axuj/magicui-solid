@@ -15,6 +15,24 @@ jobs:
         with:
           cache: false
 
+      # The Solid 1 build is frozen on the `v1` branch; publishing it here keeps
+      # one Pages artifact. Its registry serves from /v1/r/, so the install
+      # commands in that branch's docs stay valid.
+      - name: Checkout v1
+        uses: actions/checkout@v7
+        with:
+          ref: v1
+          path: v1
+
+      - name: Build v1
+        working-directory: v1
+        run: |
+          nub ci
+          nub run build
+        env:
+          SITE_URL: https://axuj.github.io
+          BASE_PATH: /magicui-solid/v1
+
       - name: Build
         run: |
           nub ci
@@ -22,6 +40,11 @@ jobs:
         env:
           SITE_URL: https://axuj.github.io
           BASE_PATH: /magicui-solid
+
+      - name: Merge v1 into the site
+        run: |
+          mkdir -p dist/v1
+          cp -R v1/dist/. dist/v1/
 
       - uses: actions/upload-artifact@v7
         with:

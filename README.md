@@ -27,6 +27,10 @@ This branch is the Solid 2 build, targeting `solid-js` 2.0.5 with the official v
 
 `@ui-sdk/solid` declares `solid-js@^2.0.0`, so the stable `2.0.x` releases install without `legacy-peer-deps`.
 
+## Solid 1
+
+The previous build, on Solid 1 with Kobalte, is frozen on the [`v1` branch](https://github.com/axuj/magicui-solid/tree/v1) and served at [axuj.github.io/magicui-solid/v1](https://axuj.github.io/magicui-solid/v1). Its registry still installs through `https://axuj.github.io/magicui-solid/v1/r/{name}.json`; it stops receiving updates.
+
 ## Installation
 
 First add the `@magicui-solid` registry to your `components.json` (see the [Installation guide](https://axuj.github.io/magicui-solid/docs/installation) for prerequisites, registry setup and theme injection). Then install any component:
