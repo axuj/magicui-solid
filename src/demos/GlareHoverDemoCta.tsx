@@ -3,7 +3,12 @@ import { GlareHover } from '@/registry/magicui/glare-hover'
 
 export function GlareHoverDemoCta() {
   return (
-    <GlareHover class="rounded-xl" color="#505050" duration={700}>
+    <GlareHover
+      class="rounded-xl"
+      color="#505050"
+      duration={700}
+      background="transparent"
+    >
       <div class="
         w-full rounded-xl border bg-card text-center text-card-foreground
         shadow-sm

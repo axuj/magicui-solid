@@ -1,9 +1,6 @@
-import type { PolymorphicProps } from '@kobalte/core/polymorphic'
-
-import type { ValidComponent } from '@solidjs/web'
+import type { ComponentProps } from '@solidjs/web'
 import type { VariantProps } from 'class-variance-authority'
-import * as ButtonPrimitive from '@kobalte/core/button'
-
+import { Button as SdkButton } from '@ui-sdk/solid/button'
 import { cva } from 'class-variance-authority'
 import { omit } from 'solid-js'
 
@@ -63,23 +60,17 @@ const rainbowButtonVariants = cva(
   },
 )
 
-type RainbowButtonProps<T extends ValidComponent = 'button'> = ButtonPrimitive.ButtonRootProps<T>
-  & VariantProps<typeof rainbowButtonVariants> & { class?: string | undefined }
+type RainbowButtonProps = Omit<ComponentProps<typeof SdkButton>, 'class'>
+  & VariantProps<typeof rainbowButtonVariants> & {
+    class?: string | undefined
+  }
 
-function RainbowButton<T extends ValidComponent = 'button'>(
-  props: PolymorphicProps<T, RainbowButtonProps<T>>,
-) {
-  const others = omit(props, 'variant', 'size', 'class') as Record<string, unknown>
-  return (
-    <ButtonPrimitive.Root
-      data-slot="button"
-      class={cn(
-        rainbowButtonVariants({ variant: props.variant, size: props.size }),
-        props.class,
-      )}
-      {...others}
-    />
-  )
+function RainbowButton(props: RainbowButtonProps) {
+  const rest = omit(props, 'variant', 'size', 'class')
+  const classes = () =>
+    cn(rainbowButtonVariants({ variant: props.variant, size: props.size }), props.class)
+
+  return <SdkButton {...rest} class={classes()} />
 }
 
 export { RainbowButton, rainbowButtonVariants }

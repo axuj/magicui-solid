@@ -5,7 +5,12 @@ import { GlareHover } from '@/registry/magicui/glare-hover'
 export function GlareHoverDemoAlert() {
   return (
     <div class="flex flex-col gap-3">
-      <GlareHover class="rounded-lg" duration={550} opacity={0.25}>
+      <GlareHover
+        class="rounded-lg"
+        duration={550}
+        opacity={0.25}
+        background="transparent"
+      >
         <Alert class="[&>svg~*]:pl-10">
           <Info />
           <AlertTitle>Action required</AlertTitle>
@@ -20,11 +25,12 @@ export function GlareHoverDemoAlert() {
         color="#ff6070"
         opacity={0.25}
         duration={550}
+        background="transparent"
       >
         <Alert
           variant="destructive"
           class="
-            bg-background
+            w-full bg-background
             [&>svg~*]:pl-10
           "
         >
@@ -41,8 +47,13 @@ export function GlareHoverDemoAlert() {
         color="#60ff70"
         opacity={0.25}
         duration={550}
+        background="transparent"
       >
-        <Alert class="[&>svg~*]:pl-10">
+        <Alert class="
+          w-full
+          [&>svg~*]:pl-10
+        "
+        >
           <CircleCheck class="stroke-emerald-500" />
           <AlertTitle class="text-emerald-500">
             Subscription confirmed

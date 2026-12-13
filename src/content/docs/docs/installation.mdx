@@ -9,11 +9,47 @@ magicui-solid components are distributed via the shadcn registry and can be inst
 
 ## Prerequisites
 
-- A **Solid 2** project. This registry is built against `solid-js@2.0.0-rc.21` / `@solidjs/web@2.0.0-rc.21`; Solid 1 projects are not supported.
+- A **Solid 2** project. This registry is built against `solid-js@2.0.5` / `@solidjs/web@2.0.5`; Solid 1 projects are not supported.
 - [Tailwind CSS v4](https://tailwindcss.com) configured
 - [Node.js](https://nodejs.org) 18+
-- Components that use Kobalte pin `@kobalte/core@2.0.0-alpha.4`; the CLI installs it automatically.
-- npm users need `legacy-peer-deps=true` in the project's `.npmrc`: Kobalte 2 alpha still declares `solid-js` / `@solidjs/web` peers at `2.0.0-rc.16`, while this registry targets `rc.21`. Without it, `npm install` fails with `ERESOLVE`.
+- Components that use UI SDK primitives declare `@ui-sdk/solid`, and `@ui-sdk/core` comes with it; the CLI installs both.
+- Network access to `ui.shadcn.com` (base color) and `www.solid-ui.com` (the `button` and `utils` items the theme depends on).
+- The `~` path alias pointing at `src`, in both `tsconfig.json` and Vite. It is [solid-ui](https://www.solid-ui.com)'s default; the solid-ui **button** item that `bento-grid`, `icon-cloud`, `confetti` and `file-tree` depend on imports `~/lib/utils`, and the shadcn CLI does not rewrite that specifier.
+
+## Path Aliases
+
+Solid 2 projects built with `solidui-cli` already use the `~` alias, so this section is usually a no-op. Check both files:
+
+`tsconfig.json`:
+
+```json
+{
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "~/*": ["./src/*"]
+    }
+  }
+}
+```
+
+Vite (or Astro's `vite` option):
+
+```js
+import { resolve } from 'node:path'
+
+export default {
+  resolve: {
+    alias: {
+      '~': resolve('./src'),
+    },
+  },
+}
+```
+
+Missing either one fails on the installed `button.tsx` with `Cannot find module '~/lib/utils'`.
+
+If your project already uses `@`, `components.json` can keep `@`: the CLI rewrites this registry's `@/` imports to whatever alias you declare. The solid-ui button still imports `~/lib/utils` literally, so the `~` alias has to stay configured either way.
 
 ## Add the Registry
 
@@ -33,11 +69,11 @@ Add the `@magicui-solid` registry to your project's `components.json`:
     "prefix": ""
   },
   "aliases": {
-    "components": "@/components",
-    "utils": "@/lib/utils",
-    "ui": "@/components/ui",
-    "lib": "@/lib",
-    "hooks": "@/hooks"
+    "components": "~/components",
+    "utils": "~/lib/utils",
+    "ui": "~/components/ui",
+    "lib": "~/lib",
+    "hooks": "~/hooks"
   },
   "iconLibrary": "lucide",
   "registries": {
@@ -106,10 +142,12 @@ That's it. The CLI installs the component, its dependencies, and automatically i
 
 Alternatively, you can copy the component source directly from the [GitHub repository](https://github.com/axuj/magicui-solid).
 
-You'll also need to install the required dependencies and add the theme manually:
+You'll also need to install the dependencies the component lists in its registry item, plus the shared utilities:
 
 ```bash
-npm install @solid-primitives/intersection-observer clsx tailwind-merge
+npm install clsx tailwind-merge
 ```
 
-Copy the theme variables into your (see the [theme registry item):
+Copy the theme variables into your `app.css`. They live in the [theme registry item](https://axuj.github.io/magicui-solid/v2/r/theme.json), together with the radius values.
+
+The item carries the light and dark values; paste them as-is.

@@ -1,9 +1,9 @@
-// Registry 事实源（TS）。
-// 改完跑 `nub run registry`：生成 registry.json 并重建 public/r/*.json。
-// 约定：
-// - theme item 只放 cssVars（颜色 + radius，key 不带 `--` 前缀）
-// - 组件动画（animation + keyframes）放组件自己 item 的 tailwind.config.theme.extend，按需注入
-// - 组件文件 target 用 @components/magicui/xxx.tsx，安装时落在 <components>/magicui/
+// Registry source of truth (TS).
+// After editing run `nub run registry`: it generates registry.json and rebuilds public/r/*.json.
+// Conventions:
+// - theme items carry only cssVars (colors + radius, keys without the `--` prefix)
+// - component animations (animation + keyframes) live in the component's own item under tailwind.config.theme.extend and are injected on demand
+// - component file targets use @components/magicui/xxx.tsx, which unpack to <components>/magicui/
 
 import type { Registry, RegistryItem } from 'shadcn/schema'
 import { registrySchema } from 'shadcn/schema'
@@ -11,8 +11,21 @@ import { registrySchema } from 'shadcn/schema'
 const dep = (name: string) => `@magicui-solid/${name}`
 const target = (name: string) => `@components/magicui/${name}.tsx`
 
-// ui 组件 item 构造器：type/files/target 及 theme 依赖由 name 推导，无需重复书写。
-// UiItemOpts 直接从官方 z.infer 的 RegistryItem 派生（交集吸收 union 成员，避开 Extract 对大 union 的不可靠匹配）
+const SOLID_UI_BUTTON = 'https://www.solid-ui.com/r/styles/nova/button.json'
+// `cn` comes from solid-ui instead of a local copy. Items that pull the button
+// resolve the bare `utils` name to ui.shadcn.com's `styles/<style>/utils.json`,
+// so a local item would end up writing the same `lib/utils.ts` with different
+// formatting. Both files export the same `cn`; this one is the single definition
+// for every component that does not go through the button.
+const SOLID_UI_UTILS = 'https://www.solid-ui.com/r/styles/nova/utils.json'
+
+// Distributed base components come straight from solid-ui's nova registry
+// (Solid 2 + @ui-sdk/solid), which upstream maintains. Only the button item is
+// distributed today; its file imports `~/lib/utils`, so a consuming project needs
+// the `~` alias solid-ui uses by default. See the installation docs.
+
+// Builder for a ui component item: type/files/target and the theme dependency derive from the name, so they are not repeated.
+// UiItemOpts derives from the official z.infer RegistryItem (the intersection absorbs union members, avoiding Extract's unreliable matching on large unions)
 type UiItem = RegistryItem & { type: 'registry:ui' }
 type UiItemOpts
   = & Omit<UiItem, 'type' | 'files'>
@@ -31,7 +44,7 @@ function uiItem(opts: UiItemOpts): RegistryItem {
   }
 }
 
-// token 名单点定义：键名只写一次，light/dark 值成对相邻（避免两块重复结构）
+// Tokens are defined once per name: the key appears a single time and the light/dark values sit next to each other, so the two blocks do not repeat.
 const TOKENS = {
   'background': { light: 'oklch(1 0 0)', dark: 'oklch(0.145 0 0)' },
   'foreground': { light: 'oklch(0.145 0 0)', dark: 'oklch(0.985 0 0)' },
@@ -66,9 +79,15 @@ const theme = {
   type: 'registry:style',
   title: 'Theme',
   description: 'MagicUI Solid base theme. Injects all CSS variables (light/dark) and Tailwind v4 theme mappings into your app.css automatically.',
-  registryDependencies: [dep('utils')],
+  registryDependencies: [SOLID_UI_UTILS],
   cssVars: {
-    light: { ...pick('light'), radius: '0.625rem' },
+    light: {
+      ...pick('light'),
+      'radius': '0.625rem',
+      'radius-sm': 'calc(var(--radius) - 4px)',
+      'radius-md': 'calc(var(--radius) - 2px)',
+      'radius-lg': 'var(--radius)',
+    },
     dark: pick('dark'),
   },
 }
@@ -333,10 +352,10 @@ const accordionAnimation = {
   keyframes: {
     'accordion-down': {
       from: { height: '0' },
-      to: { height: 'var(--kb-accordion-content-height)' },
+      to: { height: 'var(--accordion-panel-height)' },
     },
     'accordion-up': {
-      from: { height: 'var(--kb-accordion-content-height)' },
+      from: { height: 'var(--accordion-panel-height)' },
       to: { height: '0' },
     },
   },
@@ -347,14 +366,6 @@ const data = {
   name: 'magicui-solid',
   homepage: 'https://axuj.github.io/magicui-solid',
   items: [
-    {
-      name: 'utils',
-      type: 'registry:lib',
-      title: 'Utils',
-      description: 'Utility functions for magicui-solid.',
-      dependencies: ['clsx', 'tailwind-merge'],
-      files: [{ path: 'src/lib/utils.ts', type: 'registry:lib' }],
-    },
     {
       name: 'flip',
       type: 'registry:lib',
@@ -370,15 +381,6 @@ const data = {
       description: 'Reactive wrapper around motion\'s inView. Returns a signal that is true while the target is inside the viewport, with built-in once support.',
       dependencies: ['motion'],
       files: [{ path: 'src/lib/create-in-view.ts', type: 'registry:lib' }],
-    },
-    {
-      name: 'button',
-      type: 'registry:ui',
-      title: 'Button',
-      description: 'Kobalte-based button adapted for Solid 2. Installed automatically by components that need it.',
-      dependencies: ['@kobalte/core@2.0.0-alpha.4', 'class-variance-authority'],
-      registryDependencies: [dep('utils'), dep('theme')],
-      files: [{ path: 'src/components/ui/button.tsx', type: 'registry:ui', target: '@components/ui/button.tsx' }],
     },
     theme,
     uiItem({
@@ -411,7 +413,7 @@ const data = {
       title: 'Bento Grid',
       description: 'A bento grid layout component that showcases content in a grid of cards with hover effects.',
       dependencies: ['@lucide/solid'],
-      registryDependencies: [dep('button')],
+      registryDependencies: [SOLID_UI_BUTTON],
     }),
     uiItem({
       name: 'animated-list',
@@ -459,7 +461,7 @@ const data = {
       title: 'Icon Cloud',
       description: 'An interactive 3D tag cloud component.',
       dependencies: ['@lucide/solid'],
-      registryDependencies: [dep('button')],
+      registryDependencies: [SOLID_UI_BUTTON],
     }),
     uiItem({
       name: 'pointer',
@@ -519,7 +521,7 @@ const data = {
       title: 'Confetti',
       description: 'Confetti animations are best used to delight your users when something special happens',
       dependencies: ['canvas-confetti', '@types/canvas-confetti'],
-      registryDependencies: [dep('button')],
+      registryDependencies: [SOLID_UI_BUTTON],
     }),
     uiItem({
       name: 'particles',
@@ -671,7 +673,7 @@ const data = {
       name: 'rainbow-button',
       title: 'Rainbow Button',
       description: 'An animated button with a rainbow effect.',
-      dependencies: ['class-variance-authority', '@kobalte/core@2.0.0-alpha.4'],
+      dependencies: ['class-variance-authority', '@ui-sdk/solid'],
       cssVars: {
         light: {
           'color-1': 'oklch(66.2% 0.225 25.9)',
@@ -771,8 +773,8 @@ const data = {
       name: 'file-tree',
       title: 'File Tree',
       description: 'A component used to showcase the folder and file structure of a directory.',
-      dependencies: ['@kobalte/core@2.0.0-alpha.4', '@lucide/solid'],
-      registryDependencies: [dep('button')],
+      dependencies: ['@lucide/solid', '@ui-sdk/solid'],
+      registryDependencies: [SOLID_UI_BUTTON],
       tailwind: { config: { theme: { extend: accordionAnimation } } },
     }),
     uiItem({

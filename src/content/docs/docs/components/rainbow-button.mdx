@@ -61,7 +61,7 @@ import { RainbowButton } from '@/components/magicui/rainbow-button'
 | ---------- | ---------------------------------- | ----------- | --------------------------------------------------- |
 | `class`    | `string`                           | `-`         | Additional CSS classes to be applied to the button. |
 | `children` | `JSX.Element`                      | `-`         | The content to be displayed inside the button.      |
-| `as`       | `ValidComponent`                   | `"button"`  | The element or component to render as.              |
+| `render`   | `(part, state) => JSX.Element`     | `-`         | Renders a custom element, such as a link.           |
 | `variant`  | `"default"` `"outline"`            | `"default"` | The variant of the button.                          |
 | `size`     | `"default"` `"sm"` `"lg"` `"icon"` | `"default"` | The size of the button.                             |
 

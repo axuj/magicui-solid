@@ -88,8 +88,7 @@ export function BentoCard(props: BentoCardProps) {
           "
         >
           <Button
-            as="a"
-            href={props.href}
+            render={part => <a {...part} href={props.href} />}
             variant="link"
             size="sm"
             class="pointer-events-auto p-0"
@@ -114,8 +113,7 @@ export function BentoCard(props: BentoCardProps) {
         "
       >
         <Button
-          as="a"
-          href={props.href}
+          render={part => <a {...part} href={props.href} />}
           variant="link"
           size="sm"
           class="pointer-events-auto p-0"

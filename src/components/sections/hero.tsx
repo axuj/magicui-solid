@@ -145,8 +145,7 @@ export function Hero(props: HeroProps) {
               "
               >
                 <RainbowButton
-                  as="a"
-                  href={`${import.meta.env.BASE_URL}docs/components/`}
+                  render={part => <a {...part} href={`${import.meta.env.BASE_URL}docs/components/`} />}
                   variant="default"
                   size="lg"
                   class="w-full gap-2"
@@ -159,8 +158,7 @@ export function Hero(props: HeroProps) {
                   />
                 </RainbowButton>
                 <RainbowButton
-                  as="a"
-                  href={`${import.meta.env.BASE_URL}docs/`}
+                  render={part => <a {...part} href={`${import.meta.env.BASE_URL}docs/`} />}
                   variant="outline"
                   size="lg"
                   class="w-full gap-2"

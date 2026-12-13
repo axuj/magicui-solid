@@ -23,7 +23,16 @@ export default antfu({
   solid: false,
   astro: true,
   typescript: true,
-  ignores: ['dist/', '.astro/', '.agent/', 'plugins/prettier-plugin-cloudflare-docs/', '**/__generated__/**'],
+  ignores: [
+    'dist/',
+    '.astro/',
+    '.agent/',
+    'plugins/prettier-plugin-cloudflare-docs/',
+    '**/__generated__/**',
+    // Vendored verbatim from solid-ui's nova registry. Formatting them here would
+    // turn every upstream sync into a full-file diff, so they keep upstream's style.
+    'src/components/ui/{alert,button,card,field,input,label,separator,textarea,tooltip}.tsx',
+  ],
   a11y: true,
 
   formatters: {

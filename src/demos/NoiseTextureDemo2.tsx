@@ -6,7 +6,8 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
-import { TextField, TextFieldInput, TextFieldLabel } from '@/components/ui/text-field'
+import { Field, FieldLabel } from '@/components/ui/field'
+import { Input } from '@/components/ui/input'
 import { NoiseTexture } from '@/registry/magicui/noise-texture'
 
 export function NoiseTextureDemo2() {
@@ -22,15 +23,15 @@ export function NoiseTextureDemo2() {
           </CardDescription>
         </CardHeader>
         <CardContent class="relative z-10 space-y-4 pt-0">
-          <TextField class="space-y-2">
-            <TextFieldLabel for="newsletter-email">Email</TextFieldLabel>
-            <TextFieldInput
+          <Field>
+            <FieldLabel for="newsletter-email">Email</FieldLabel>
+            <Input
               id="newsletter-email"
               autocomplete="email"
               placeholder="you@company.com"
               type="email"
             />
-          </TextField>
+          </Field>
           <Button class="w-full" type="button">
             Subscribe
           </Button>

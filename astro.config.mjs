@@ -1,18 +1,41 @@
 import { resolve } from 'node:path'
 import { env } from 'node:process'
+import solid from '@astrojs/solid-js'
+import solidRenderer from '@astrojs/solid-js-renderer'
 import starlight from '@astrojs/starlight'
 import tailwindcss from '@tailwindcss/vite'
-import solidNext from 'astro-solid-next'
 import { defineConfig } from 'astro/config'
 import starlightThemeBlack from 'starlight-theme-black'
 import demoTypesPlugin from './plugins/vite-plugin-demo'
 import favicon from './src/assets/favicon.svg'
 
+// Packages that ship JSX behind the `solid` export condition have to be
+// compiled by the Solid plugin. Otherwise the prerender imports their prebuilt
+// `import` build, whose module scope calls `template()` and throws on the
+// server. @astrojs/solid-js 8 exposes the crawl as renderer `noExternal`, which
+// only the new `astro()` pipeline applies; Astro 7's integration pipeline drops
+// it, so call it here and hand the result to the server environments.
+const renderer = solidRenderer()
+
+function solidNoExternal() {
+  return {
+    name: 'solid-no-external',
+    async configEnvironment(name) {
+      if (name === 'client')
+        return
+      const noExternal = typeof renderer.noExternal === 'function'
+        ? await renderer.noExternal({ root: new URL('.', import.meta.url) })
+        : renderer.noExternal
+      return { resolve: { noExternal } }
+    },
+  }
+}
+
 export default defineConfig({
   site: env.SITE_URL ?? 'http://localhost:4321',
   base: (env.BASE_PATH ?? '/').replace(/\/?$/, '/'),
   integrations: [
-    solidNext(),
+    solid(),
     starlight({
       title: 'MagicUI Solid',
       logo: {
@@ -164,7 +187,8 @@ export default defineConfig({
         '@': resolve('./src'),
         '~': resolve('./src'),
       },
+      dedupe: ['solid-js', '@solidjs/web'],
     },
-    plugins: [tailwindcss(), demoTypesPlugin()],
+    plugins: [tailwindcss(), demoTypesPlugin(), solidNoExternal()],
   },
 })

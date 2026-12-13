@@ -11,7 +11,11 @@ const features = [
 
 export function GlareHoverDemo() {
   return (
-    <GlareHover class="rounded-xl" duration={600}>
+    <GlareHover
+      class="rounded-xl"
+      duration={600}
+      background="transparent"
+    >
       <div class="w-85 rounded-xl border bg-card text-card-foreground shadow-sm">
         <div class="p-6 pb-2">
           <div class="flex items-center justify-between">

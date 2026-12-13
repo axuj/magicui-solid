@@ -6,13 +6,14 @@ Verified against:
 
 | Package | Version |
 | --- | --- |
-| `solid-js` / `@solidjs/web` | `2.0.0-rc.21` |
-| `@solidjs/vite-plugin` | `3.0.0-next.57` |
-| `@kobalte/core` | `2.0.0-alpha.4` |
+| `solid-js` / `@solidjs/web` | `2.0.5` |
+| `@solidjs/vite-plugin` | `3.0.1` |
+| `@ui-sdk/solid` | `0.1.0-beta.25` |
 | `@solid-primitives/spring` | `1.0.0-next.5` |
-| `astro-solid-next` | `0.1.0` |
+| `@astrojs/solid-js` | `8.0.1` |
+| `@astrojs/solid-js-renderer` | `0.2.1` |
 
-Solid 2 is still a release candidate and the API moved between RCs (`@kobalte/core` 2.0.0-alpha.4 is pinned to `solid-js rc.16` while the runtime is `rc.21`). Treat these versions as part of the instructions and re-verify after every RC bump.
+The port started on `2.0.0-rc.21` and the notes were re-verified on the stable `2.0.5` release. The API moved between RCs; the mapping below is what `2.0.5` requires. `@kobalte/core` is no longer part of this branch — base primitives come from solid-ui's nova registry on top of UI SDK.
 
 ## Conventions
 
@@ -27,7 +28,7 @@ Solid 2 is still a release candidate and the API moved between RCs (`@kobalte/co
 
 ### 1.1 Pin the core packages exactly
 
-`latest` on npm still points at 1.9.x for `solid-js`, and a range such as `^2.0.0-rc.21` resolves back to 1.9.18, so the build silently compiles against the wrong runtime. Use exact versions for `solid-js` and `@solidjs/web`, and keep them identical.
+`latest` on npm now points at `2.0.x`, but a range such as `^2.0.0` can still move the runtime under you between installs. Use exact versions for `solid-js` and `@solidjs/web`, and keep them identical.
 
 ### 1.2 JSX import source
 
@@ -40,7 +41,7 @@ Solid 2 is still a release candidate and the API moved between RCs (`@kobalte/co
 
 Packages that ship compiled output and JSX source expose a `solid` entry in `exports`: `solid` points at `dist/source/*.jsx`, while `import` / `browser` point at precompiled files. Without the condition the resolver takes the precompiled file, whose module scope calls `template()`. Under SSR `@solidjs/web` resolves to its server build, where `template` is `notSup`, so the import throws `Client-only API called on the server side` before any component renders. Astro reports it as `Unable to render <Component>` with no stack.
 
-Both Solid integrations inject the condition in their `configEnvironment` hook (`vite-plugin-solid` through `@astrojs/solid-js`, `@solidjs/vite-plugin` through `astro-solid-next`), so `astro.config.mjs` needs no `conditions` entry — this port prerenders all 88 routes without one. Vite 6+ resolves the client and server environments separately, so a pipeline that has to supply it needs two entries: client `['solid', 'browser', ...]` and `environments.ssr` `['solid', 'node', ...]`.
+The `@solidjs/vite-plugin` that `@astrojs/solid-js` registers injects the condition in its `configEnvironment` hook, so `astro.config.mjs` needs no `conditions` entry. Solid packages that ship JSX behind that condition (`@lucide/solid`, `@ui-sdk/solid`, `@solid-primitives/*`) also have to be marked `noExternal` for the server environments, otherwise Node imports their prebuilt `import` build and the same crash happens. `@astrojs/solid-js` 7 crawled these packages itself (that fix came from [astro#17583](https://github.com/withastro/astro/issues/17583) / [astro#17584](https://github.com/withastro/astro/pull/17584)); in 8 the crawl lives in `@astrojs/solid-js-renderer`, whose `noExternal` hook Astro 7.x does not consume yet. `astro.config.mjs` therefore calls the renderer's `noExternal({ root })` itself and appends the result to `resolve.noExternal` for the server environments; `@astrojs/solid-js-renderer` is a direct dependency, so the crawled list stays in sync with the integration. Vite 6+ resolves the client and server environments separately, so a pipeline that has to supply the condition itself needs two entries: client `['solid', 'browser', ...]` and `environments.ssr` `['solid', 'node', ...]`.
 
 Prerendering is the only layer that catches a missing condition, because the throw happens while importing a module.
 
@@ -59,7 +60,7 @@ An alias fixes the import path, not the API: 1.x-compiled code also calls `split
 
 ## 2. API mapping
 
-Removed from `solid-js@2.0.0-rc.21` (all `undefined` at runtime): `splitProps`, `mergeProps`, `onMount`, `Index`, `Dynamic`, `Suspense`, `ErrorBoundary`, `createResource`, `SuspenseList`, `batch`, `createComputed`, `on`, `useTransition`.
+Removed from `solid-js` 2.0 (all `undefined` at runtime): `splitProps`, `mergeProps`, `onMount`, `Index`, `Dynamic`, `Suspense`, `ErrorBoundary`, `createResource`, `SuspenseList`, `batch`, `createComputed`, `on`, `useTransition`.
 
 | 1.x | 2.0 | Note |
 | --- | --- | --- |
@@ -77,7 +78,7 @@ Removed from `solid-js@2.0.0-rc.21` (all `undefined` at runtime): `splitProps`, 
 | `tabIndex={0}` | `tabindex={0}` | JSX attribute names now match the DOM. |
 | `aria-hidden={true}` / bare `aria-hidden` | `aria-hidden="true"` | `aria-*` booleans are strings. |
 | JSX at module scope | wrap it in a function | The compiler emits `ssrHydrationKey()` next to the markup, and that call needs a hydrating context; prerendering a module that builds JSX at import time fails with `getNextContextId cannot be used under non-hydrating context`. Only `astro build` catches it. |
-| `{...omit(props, ...)}` on a polymorphic component | `{...(omit(props, ...) as Record<string, unknown>)}` | `omit` no longer satisfies kobalte's `Omit<ComponentProps<T>, ...>`. Values are unchanged. |
+| `{...omit(props, ...)}` on a polymorphic component | `{...(omit(props, ...) as Record<string, unknown>)}` | `omit` no longer satisfies the component's `Omit<ComponentProps<T>, ...>` prop type. Values are unchanged. |
 
 `@solidjs/web` still exports `Portal`, `Dynamic`, `mergeProps`, `createComponent`, `spread`, `insert` and `template` so 1.x-compiled code runs; they are not the recommended API for new code. Still exported and unchanged: `For`, `Show`, `Switch`, `Match`, `children`, `createMemo`, `createSignal`, `createEffect`, `untrack`, `onCleanup`.
 
@@ -264,7 +265,9 @@ grep -rhoE "from ['\"]solid-js[^'\"]*['\"]" node_modules/<pkg>/dist | sort | uni
 
 A package that imports `solid-js/web` is compiled against 1.x. Prefer a 2.x-ready release; when none exists, it needs the subpath alias from 1.4 and possibly an API shim.
 
-### 5.2 Kobalte 2.x: namespace objects lost their parts
+### 5.2 History: Kobalte 2.x namespace objects
+
+This branch dropped `@kobalte/core`; the base primitives come from solid-ui. The note stays for code that still imports the old primitives while migrating.
 
 `Button` is `ButtonRoot`, and `Accordion` is `Object.assign(AccordionRoot, {...})`. `Button.Root`, `Accordion.Root` and `Tooltip.Root` are `undefined`, so 1.x-style namespace usage renders nothing. Import the parts directly, or keep the call sites with a namespace import:
 
@@ -279,7 +282,7 @@ import * as TooltipPrimitive from '@kobalte/core/tooltip' // also works
 
 Two consequences survive the switch:
 
-- **The `solid` condition still decides whether the package works on the server** (1.3). Its compiled `dist/esm/*.mjs` calls `template()` at module scope and throws under SSR; the condition resolves to `dist/source/*.jsx`, which the project's compiler handles. Both integrations inject it, so no config change is needed.
+- **The `solid` condition still decides whether the package works on the server** (1.3). Its compiled `dist/esm/*.mjs` calls `template()` at module scope and throws under SSR; the condition resolves to `dist/source/*.jsx`, which the project's compiler handles. The `@solidjs/vite-plugin` registered by `@astrojs/solid-js` injects it, so no config change is needed.
 - **Legacy names are still exported, but marked deprecated.** Prefer canonical names: `XIcon` → `X`, `FileIcon` → `File`, `FolderIcon` → `Folder`, `FolderOpenIcon` → `FolderOpen`, `Home` → `House`, `TriangleAlert` → `TriangleExclamationPoint`. If a component already exports one of those names — a `File` / `Folder` tree, for example — alias the icon import (`import { File as FileIcon }`) rather than renaming the component.
 
 `components.json`'s `iconLibrary: "lucide"` is a shadcn label, not a package name, and needs no change. Registry item `dependencies` do name the package, so they change with the migration.
